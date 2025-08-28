@@ -1,0 +1,50 @@
+{% extends 'admin/base_site.html' %}
+{% block content %}
+<h1>THỐNG KÊ THÔNG TIN CÁC BÀI VIẾT</h1>
+<h2>Số lượng bài viết: {{ count_all }}</h2>
+<ul>
+    {% for c in stats %}
+    <li>Người dùng <strong>{{ c.id }}</strong> có {{ c.count }} bài đăng
+    </li>
+    {% endfor %}
+</ul>
+
+<div style="width:60%">
+    <canvas id="myChart"></canvas>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    let data = [];
+    let labels=[];
+
+    {% for s in stats %}
+        labels.push('{{ s.id }}');
+        data.push( {{ s.count }} );
+    {% endfor %}
+
+    window.onload = function(){
+        const ctx = document.getElementById('myChart');
+      new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: labels,
+              datasets: [{
+                label: 'Số Lượng',
+                data: data,
+                borderWidth: 1,
+                backgroundColor: ['red', 'green', 'blue']
+              }]
+            },
+            options: {
+              scales: {
+                y: {
+                  beginAtZero: true
+                }
+              }
+            }
+          });
+    }
+    </script>
+{% endblock %}

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en-us" dir="ltr">
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Đảm bảo responsive trên các thiết bị di động -->
+    <style>
+        /* Thiết lập cho body và các phần tử chính */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+        }
+
+        #container {
+            width: 100%;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        .main {
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Điều chỉnh kích thước của dropdown và các phần tử giao diện */
+        select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            font-size: 16px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            background-color: white;
+        }
+
+        select option {
+            font-size: 16px;
+        }
+
+        /* Thiết kế biểu đồ với chiều rộng linh hoạt */
+        #myChart {
+            width: 100%;
+            max-width: 100%;
+            height: 300px;
+        }
+
+        /* Điều chỉnh bố cục chung của các phần tử */
+        .stat-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .stat-container label {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .stat-container span {
+            font-size: 16px;
+        }
+
+        /* Định dạng khu vực thông tin thống kê dưới các dropdown */
+        .stats-info {
+            margin-top: 20px;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .stats-info h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .stats-info .stat {
+            font-size: 16px;
+            margin: 8px 0;
+        }
+
+        @media (max-width: 768px) {
+            /* Điều chỉnh các phần tử cho các màn hình nhỏ hơn */
+            .stat-container {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .stat-container label,
+            .stat-container span {
+                font-size: 14px;
+            }
+
+            /* Điều chỉnh dropdown và biểu đồ cho các màn hình nhỏ */
+            select {
+                font-size: 14px;
+                padding: 8px;
+            }
+
+            #myChart {
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="container">
+        <div class="main" id="main">
+            <main id="content-start" class="content" tabindex="-1">
+                <div id="content" class="colM">
+
+                    <!-- Dropdown để chọn thời gian -->
+                    <select id="timePeriod" onchange="updateChart()">
+                        <option value="year" {% if time_period == 'year' %}selected{% endif %}>5 Năm Gần Nhất</option>
+                        <option value="quarter" {% if time_period == 'quarter' %}selected{% endif %}>4 Quý Của Năm Hiện Tại</option>
+                        <option value="month" {% if time_period == 'month' %}selected{% endif %}>12 Tháng Của Năm Hiện Tại</option>
+                    </select>
+
+                    <!-- Dropdown chọn đối tượng -->
+                    <select id="objectType" onchange="updateChart()">
+                        <option value="users" {% if object_type == 'users' %}selected{% endif %}>Người Dùng</option>
+                        <option value="posts" {% if object_type == 'posts' %}selected{% endif %}>Bài Viết</option>
+                        <option value="notifications" {% if object_type == 'notifications' %}selected{% endif %}>Thông Báo</option>
+                        <option value="postsurveys" {% if object_type == 'postsurveys' %}selected{% endif %}>Khảo Sát</option>
+                    </select>
+
+                    <!-- Biểu đồ -->
+                    <div style="width:100%">
+                        <canvas id="myChart"></canvas>
+                    </div>
+
+                    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+                    <script>
+                        function updateChart() {
+                            const timePeriod = document.getElementById('timePeriod').value;
+                            const objectType = document.getElementById('objectType').value;
+                            window.location.href = `?time_period=${timePeriod}&object_type=${objectType}`;  // Chuyển hướng với query param mới
+                        }
+
+                        let stats = {{ stats|safe }};
+                        const labels = [];
+                        const dataSets = [];
+
+                        // Lấy dữ liệu từ stats dựa trên loại đối tượng đã chọn
+                        const objectType = document.getElementById('objectType').value;
+
+                        if (objectType === 'users' && stats.user_stats) {
+                            stats.user_stats.forEach(stat => {
+                                labels.push(stat.time_period);
+                                dataSets.push(stat.user_count);
+                            });
+                        } else if (objectType === 'posts' && stats.post_stats) {
+                            stats.post_stats.forEach(stat => {
+                                labels.push(stat.time_period);
+                                dataSets.push(stat.post_count);
+                            });
+                        } else if (objectType === 'notifications' && stats.notification_stats) {
+                            stats.notification_stats.forEach(stat => {
+                                labels.push(stat.time_period);
+                                dataSets.push(stat.notification_count);
+                            });
+                        } else if (objectType === 'postsurveys' && stats.postsurvey_stats) {
+                            stats.postsurvey_stats.forEach(stat => {
+                                labels.push(stat.time_period);
+                                dataSets.push(stat.postsurvey_count);
+                            });
+                        }
+
+                        window.onload = function() {
+                            const ctx = document.getElementById('myChart').getContext('2d');
+                            new Chart(ctx, {
+                                type: 'bar',
+                                data: {
+                                    labels: labels,
+                                    datasets: [{
+                                        label: objectType === 'users' ? 'Người dùng' :
+                                               objectType === 'posts' ? 'Bài viết' :
+                                               objectType === 'notifications' ? 'Thông báo' :
+                                               'Khảo sát',
+                                        data: dataSets,
+                                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                                        borderColor: 'rgba(75, 192, 192, 1)',
+                                        borderWidth: 1
+                                    }]
+                                },
+                                options: {
+                                    responsive: true,
+                                    scales: {
+                                        y: {
+                                            beginAtZero: true,
+                                            ticks: {
+                                                stepSize: 1 // Đảm bảo các giá trị y đều là số nguyên
+                                            }
+                                        }
+                                    }
+                                }
+                            });
+                        }
+                    </script>
+                    <br class="clear">
+                </div>
+            </main>
+        </div>
+        <footer id="footer"></footer>
+    </div>
+</body>
+</html>

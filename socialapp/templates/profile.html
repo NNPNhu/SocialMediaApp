@@ -1,0 +1,22 @@
+{% extends 'admin/base_site.html' %}
+
+{% block content %}
+  <div class="profile-container">
+    <div class="cover-photo">
+      <img src="{{ user.cover }}" alt="Cover Photo" />
+    </div>
+    <div class="avatar">
+      <img src="{{ user.avatar }}" alt="Avatar" />
+    </div>
+    <h2>{{ user.username }}</h2>
+    <div class="posts">
+      {% for post in user.posts %}
+        <div class="post">
+          <p>{{ post.content }}</p>
+          <small>{{ post.created_date }}</small>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}
+

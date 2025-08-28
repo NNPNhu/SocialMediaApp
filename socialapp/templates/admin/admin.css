@@ -1,0 +1,13 @@
+body {
+    overflow-x: auto !important;  /* Cho phép cuộn ngang */
+}
+
+.container {
+    max-width: 100% !important;  /* Đảm bảo container có thể mở rộng tới toàn bộ chiều rộng màn hình */
+}
+
+.module {
+    overflow-x: auto;
+}
+
+/* Thêm một số tùy chỉnh nếu cần */
